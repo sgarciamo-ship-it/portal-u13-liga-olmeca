@@ -133,7 +133,13 @@ function render(){
 }
 document.getElementById('team').addEventListener('change',render);render();
 </script><script>
-const upcoming=[["2026-11-07","07","SÁB","08:00","Antílopes","Impalas"],["2026-11-07","07","SÁB","10:00","Llamas","Gacelas"],["2026-11-08","08","DOM","08:00","Gacelas","Llamas"],["2026-11-08","08","DOM","10:00","Impalas","Antílopes"],["2026-11-21","21","SÁB","12:00","Antílopes","Llamas"],["2026-11-21","21","SÁB","14:00","Impalas","Gacelas"],["2026-11-22","22","DOM","12:00","Gacelas","Impalas"],["2026-11-22","22","DOM","14:00","Llamas","Antílopes"]];
-const now=new Date();now.setHours(0,0,0,0);const games=upcoming.filter(g=>new Date(g[0]+"T00:00:00")>=now).slice(0,4);
-const logos={"Antílopes":"assets/Antilopes.png","Gacelas":"assets/Gacelas.png","Llamas":"assets/Llamas.png","Impalas":"assets/Impalas.png"};document.getElementById("upcoming-games").innerHTML=games.length?games.map(g=>'<article class="match-card"><div class="match-date">'+g[1]+'<small>'+g[2]+'</small></div><div class="match-body"><div class="match-teams"><div class="match-side"><img src="'+logos[g[4]]+'" alt=""><b>'+g[4]+'</b></div><span class="match-vs">VS</span><div class="match-side"><img src="'+logos[g[5]]+'" alt=""><b>'+g[5]+'</b></div></div><div class="match-meta"><span>CAMPO 4 · U13</span><strong>'+g[3]+'</strong></div></div></article>').join(''):'<p class="hint">No hay próximos juegos en el corte disponible.</p>';
-</script></body></html>
+const logos={"Antílopes":"assets/Antilopes.png","Gacelas":"assets/Gacelas.png","Llamas":"assets/Llamas.png","Impalas":"assets/Impalas.png"};
+const target=document.getElementById("upcoming-games");
+fetch("calendario.html",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("No se pudo leer el calendario");return r.text()}).then(html=>{
+ const match=html.match(/const games=(\\[[\\s\\S]*?\\]);/);
+ if(!match)throw Error("No se encontró el rol oficial");
+ const all=JSON.parse(match[1]);
+ const today=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const upcoming=all.filter(g=>g.date>=today).sort((a,b)=>(a.date+" "+a.time).localeCompare(b.date+" "+b.time)).slice(0,4);
+ target.innerHTML=upcoming.length?upcoming.map(g=>'<article class="match-card"><div class="match-date">'+g.date.slice(8,10)+'<small>'+g.day.slice(0,3).toUpperCase()+'</small></div><div class="match-body"><div class="match-teams"><div class="match-side"><img src="'+logos[g.home]+'" alt=""><b>'+g.home+'</b></div><span class="match-vs">VS</span><div class="match-side"><img src="'+logos[g.away]+'" alt=""><b>'+g.away+'</b></div></div><div class="match-meta"><span>CAMPO 4 · U13</span><strong>'+g.time+'</strong></div></div></article>').join(''):'<p class="hint">No hay próximos juegos programados.</p>';
+}).catch(()=>{target.innerHTML='<p class="hint">No fue posible cargar el calendario. Consulta el calendario completo.</p>'});</script></body></html>

@@ -136,7 +136,7 @@ document.getElementById('team').addEventListener('change',render);render();
 const logos={"Antílopes":"assets/Antilopes.png","Gacelas":"assets/Gacelas.png","Llamas":"assets/Llamas.png","Impalas":"assets/Impalas.png"};
 const target=document.getElementById("upcoming-games");
 fetch("calendario.html",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("No se pudo leer el calendario");return r.text()}).then(html=>{
- const match=html.match(/const games=(\\[[\\s\\S]*?\\]);/);
+ const match=html.match(/const games=(\[[\s\S]*?\]);/);
  if(!match)throw Error("No se encontró el rol oficial");
  const all=JSON.parse(match[1]);
  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
